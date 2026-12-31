@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Dynamic boutique product category containing sarees and traditional women's wear.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "description", "imageUrl", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Central catalogue record for a single saree or ethnic wear product with gallery images and editable pricing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mainImage": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "galleryImages": { "type": "array", "description": "Up to 10 product photographs grouped under this product ID." },
+        "shortDescription": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "designInfo": { "type": "string", "maxLength": 800 },
+        "fabricInfo": { "type": "string", "maxLength": 400 },
+        "careInstructions": { "type": "string", "maxLength": 400 },
+        "originalPrice": { "type": "number" },
+        "discountedPrice": { "type": "number" },
+        "inStock": { "type": "boolean" },
+        "isNewArrival": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "batchLabel": { "type": "string", "maxLength": 60 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "sku", "name", "slug", "categoryId", "mainImage", "galleryImages",
+        "shortDescription", "description", "designInfo", "fabricInfo", "careInstructions",
+        "originalPrice", "discountedPrice", "inStock", "isNewArrival", "isBestSeller",
+        "batchLabel", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Genuine customer review linked to a specific product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "authorUid", "authorName", "rating", "comment", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile containing PII accessible strictly to the owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "addressLine": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "maxLength": 12 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "phone", "addressLine", "city", "state", "pincode", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Saved shopping cart item referencing a product in the central catalogue.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "quantity": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "ownerUid", "quantity", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved wishlist reference linked to a product in the central catalogue.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "ownerUid", "createdAt"]
+    },
+    "OrderRequest": {
+      "title": "OrderRequest",
+      "description": "Customer order inquiry/request awaiting boutique confirmation and payment gateway connection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "shippingAddress": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "pincode": { "type": "string", "minLength": 4, "maxLength": 12 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "items": { "type": "array", "description": "Bounded order line item summaries (max 30)." },
+        "subtotal": { "type": "number" },
+        "shippingFee": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending_confirmation", "confirmed", "shipped", "delivered", "cancelled"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["payment_gateway_pending", "verified", "cod_confirmed"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orderNumber", "customerUid", "customerName", "customerEmail",
+        "customerPhone", "shippingAddress", "city", "state", "pincode", "notes",
+        "items", "subtotal", "shippingFee", "totalAmount", "status",
+        "paymentStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public boutique configuration including logo slot, hero media slots, section video slots, and promotional banners.",
+      "type": "object",
+      "properties": {
+        "brandLogoUrl": { "type": "string", "maxLength": 1000 },
+        "newArrivalsVideoUrl": { "type": "string", "maxLength": 1000 },
+        "bestSellersVideoUrl": { "type": "string", "maxLength": 1000 },
+        "discountBanner1Headline": { "type": "string", "maxLength": 140 },
+        "discountBanner1Subtext": { "type": "string", "maxLength": 220 },
+        "discountBanner2Headline": { "type": "string", "maxLength": 140 },
+        "discountBanner2Subtext": { "type": "string", "maxLength": 220 },
+        "heroVideoUrls": { "type": "array", "description": "Up to 3 supplied 9:16 hero video URLs." },
+        "heroPhotoUrls": { "type": "array", "description": "Up to 3 supplied 9:16 hero photograph URLs." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandLogoUrl", "newArrivalsVideoUrl", "bestSellersVideoUrl",
+        "discountBanner1Headline", "discountBanner1Subtext",
+        "discountBanner2Headline", "discountBanner2Subtext",
+        "heroVideoUrls", "heroPhotoUrls", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Dynamic saree and traditional wear categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Central single-source-of-truth product catalogue."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Genuine customer reviews (zero fabricated reviews)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile containing PII."
+    },
+    "/users/{userId}/cart/{productId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Customer cart items referencing central catalogue IDs."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Customer wishlist items referencing central catalogue IDs."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRequest" },
+      "description": "Private order requests awaiting boutique confirmation and payment gateway connection."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public storefront media slot and banner configuration."
+    }
+  }
+}
