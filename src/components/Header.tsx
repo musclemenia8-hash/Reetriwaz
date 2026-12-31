@@ -71,8 +71,8 @@ export function Header() {
         {/* PART 4: Main Navigation Bar — Official circular crest logo + exact 'Reet Riwaz' brand name */}
         <header className="w-full h-[76px] sm:h-[88px] reet-sage-header">
           <div className="max-w-7xl mx-auto h-full px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
-            {/* Left group: 1. Hamburger icon, 2. Larger HD Circular Original Logo Crest (~14% bigger), 3. Reet Riwaz Brand Name */}
-            <div className="flex items-center gap-1.5 sm:gap-3.5 min-w-0">
+            {/* Left group: 1. Hamburger icon, 2. Larger HD Circular Original Logo Crest, 3. Reet Riwaz Brand Name */}
+            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 pr-1">
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
@@ -85,7 +85,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => navigate({ page: 'home' })}
-                className="flex items-center gap-2 sm:gap-3.5 min-w-0 cursor-pointer group"
+                className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-full cursor-pointer group"
                 aria-label={`${BRAND_CONTACT.brandName} Home`}
               >
                 <span className="w-[55px] h-[55px] sm:w-16 sm:h-16 shrink-0 aspect-square rounded-full overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#FAF6EE] to-[#EFE7D8] ring-2 ring-[#1A2D1F]/35 shadow-[inset_0_1px_0_#FFFFFF,0_4px_12px_-4px_rgba(12,26,16,0.45)] flex items-center justify-center p-0.5 transition-transform duration-300 group-hover:scale-[1.04]">
@@ -96,7 +96,7 @@ export function Header() {
                     referrerPolicy="no-referrer"
                   />
                 </span>
-                <span className="font-serif-luxury text-[1.42rem] sm:text-[2.1rem] font-bold tracking-[0.02em] text-[#0E1A11] group-hover:text-[#43141A] transition-colors whitespace-nowrap leading-none">
+                <span className="font-serif-luxury text-[1.12rem] min-[400px]:text-[1.22rem] sm:text-[1.72rem] font-bold tracking-[0.015em] text-[#0E1A11] group-hover:text-[#43141A] transition-colors whitespace-nowrap leading-none truncate">
                   {BRAND_CONTACT.brandName}
                 </span>
               </button>

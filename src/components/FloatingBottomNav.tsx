@@ -74,26 +74,26 @@ export function FloatingBottomNav() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-2.5 sm:px-4 pointer-events-none"
+      className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-2 sm:px-4 pointer-events-none"
     >
-      <div className="pointer-events-auto max-w-[680px] mx-auto reet-peach-nav rounded-2xl sm:rounded-full px-1.5 sm:px-3 py-2 grid grid-cols-5 items-center gap-0.5 sm:gap-1">
+      <div className="pointer-events-auto max-w-[680px] w-full mx-auto reet-peach-nav rounded-2xl sm:rounded-full px-1 sm:px-3 py-1.5 sm:py-2 grid grid-cols-5 items-center gap-0.5 sm:gap-1">
         {navItems.map(({ id, label, icon: Icon, active, badge, onClick }) => (
           <button
             key={id}
             type="button"
             onClick={onClick}
             aria-current={active ? 'page' : undefined}
-            className={`relative flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl sm:rounded-full transition-all duration-200 cursor-pointer ${
+            className={`relative min-w-0 flex flex-col items-center justify-center gap-0.5 sm:gap-1 py-1.5 px-0.5 sm:px-1 rounded-xl sm:rounded-full transition-all duration-200 cursor-pointer ${
               active
                 ? 'bg-gradient-to-b from-[#69242C] to-[#4D171E] text-[#FAF6EF] shadow-md'
                 : 'text-[#18070A] hover:bg-[#5B1E25]/12'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
-              <Icon className="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px]" strokeWidth={active ? 2.2 : 2} />
+              <Icon className="w-[16px] h-[16px] sm:w-[19px] sm:h-[19px]" strokeWidth={active ? 2.15 : 1.95} />
               {badge > 0 && (
                 <span
-                  className={`absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center tabular-nums leading-none shadow-sm ${
+                  className={`absolute -top-1.5 -right-2 min-w-[14px] h-[14px] sm:min-w-[16px] sm:h-[16px] px-0.5 rounded-full text-[9px] sm:text-[9.5px] font-bold flex items-center justify-center tabular-nums leading-none shadow-sm ${
                     active
                       ? 'bg-[#FAF6EF] text-[#5B1E25]'
                       : 'bg-[#5B1E25] text-[#FAF6EF]'
@@ -103,7 +103,7 @@ export function FloatingBottomNav() {
                 </span>
               )}
             </span>
-            <span className="text-[10.5px] sm:text-[12.5px] font-bold tracking-[0.01em] leading-none whitespace-nowrap">
+            <span className="text-[8.5px] min-[400px]:text-[9.5px] sm:text-[10.5px] font-bold tracking-normal leading-[1.15] text-center whitespace-nowrap max-w-full">
               {label}
             </span>
           </button>

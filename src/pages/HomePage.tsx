@@ -157,10 +157,10 @@ export function HomePage() {
       {categories.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
           <div className="text-center mb-8 sm:mb-10">
-            <h2 className="font-serif-luxury text-[1.95rem] sm:text-[2.75rem] leading-tight font-bold text-[#0E1A11] drop-shadow-[0_1px_0_rgba(255,255,255,0.25)]">
+            <h2 className="font-serif-luxury text-[1.6rem] sm:text-[2.25rem] leading-tight font-bold text-[#0E1A11] drop-shadow-[0_1px_0_rgba(255,255,255,0.25)]">
               Shop by Category
             </h2>
-            <p className="mt-2 text-sm sm:text-[15.5px] font-medium text-[#15291B]">
+            <p className="mt-2 text-[12.5px] sm:text-[14px] font-medium text-[#15291B]">
               Explore curated styles with live collection counts
             </p>
           </div>
@@ -190,16 +190,16 @@ export function HomePage() {
                       className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                      <h3 className="font-serif-luxury text-[1.25rem] sm:text-[1.5rem] font-semibold text-[#261215] leading-snug">
+                  <div className="p-3 sm:p-4 lg:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-3 min-w-0">
+                    <div className="min-w-0">
+                      <h3 className="font-serif-luxury text-[1.02rem] sm:text-[1.25rem] font-semibold text-[#261215] leading-snug break-words">
                         {cat.name}
                       </h3>
-                      <p className="text-[13px] sm:text-sm text-[#3F2024] mt-1 tabular-nums">
+                      <p className="text-[11px] sm:text-[12.5px] text-[#3F2024] mt-1 tabular-nums">
                         {count} {count === 1 ? 'Product' : 'Products'} Available
                       </p>
                     </div>
-                    <span className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#8E4A4D] group-hover:bg-[#5B1E25] text-[#FAF4EB] text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap self-start sm:self-center">
+                    <span className="inline-flex items-center justify-center text-center w-full md:w-auto max-w-full px-2 sm:px-3.5 py-2 rounded-lg bg-[#8E4A4D] group-hover:bg-[#5B1E25] text-[#FAF4EB] text-[10.5px] sm:text-[12px] font-semibold leading-tight transition-colors shrink-0">
                       Explore Category
                     </span>
                   </div>
