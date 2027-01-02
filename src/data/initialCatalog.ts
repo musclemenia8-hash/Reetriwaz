@@ -25,17 +25,17 @@ export const HERO_DEFAULT_VIDEOS = [
   {
     src: '/assets/videos/hero-1-beige-medallion.mp4',
     label: 'Reet Riwaz Campaign Film I',
-    categorySlug: 'sarees',
+    categorySlug: 'silk-sarees',
   },
   {
     src: '/assets/videos/hero-2-ivory-folk.mp4',
     label: 'Reet Riwaz Campaign Film II',
-    categorySlug: 'sarees',
+    categorySlug: 'banarasi-sarees',
   },
   {
     src: '/assets/videos/hero-3-black-saree.mp4',
     label: 'Reet Riwaz Campaign Film III',
-    categorySlug: 'sarees',
+    categorySlug: 'fancy-sarees',
   },
 ];
 
