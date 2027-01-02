@@ -23,6 +23,9 @@ import { BoutiqueImage } from '../components/BoutiqueImage';
 export function AdminPage() {
   const {
     user,
+    authReady,
+    authBusy,
+    authError,
     isAdmin,
     isUsingFallbackSeed,
     categories,
@@ -30,6 +33,7 @@ export function AdminPage() {
     settings,
     orders,
     signInWithGoogle,
+    logout,
     syncInitialCatalogue,
     replaceCatalogWithPhase1,
     syncPhase2Products,
@@ -166,6 +170,22 @@ export function AdminPage() {
     });
   }, [products, adminSearch, statusFilter, batchFilter]);
 
+  if (!authReady) {
+    return (
+      <main className="max-w-md mx-auto px-5 py-20 text-center">
+        <div className="reet-rose-card rounded-2xl p-8 space-y-3">
+          <Lock className="w-8 h-8 text-[#5B1E25] mx-auto opacity-80" />
+          <p className="font-serif-luxury text-2xl font-semibold text-[#261215]">
+            Checking Admin Session…
+          </p>
+          <p className="text-xs text-[#381C20]">
+            Verifying your Google authentication status securely.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   if (!user || !isAdmin) {
     return (
       <main className="max-w-md mx-auto px-5 py-16 text-center">
@@ -174,19 +194,60 @@ export function AdminPage() {
           <h1 className="font-serif-luxury text-3xl font-semibold text-[#261215]">
             Boutique Admin Access
           </h1>
-          <p className="text-sm text-[#381C20]">
+          <p className="text-sm text-[#381C20] leading-relaxed">
             {user
-              ? 'This account does not have catalogue manager permissions.'
-              : 'Sign in with the verified REET RIWAZ admin account to manage products, run Phase 1 replacement, or edit pricing.'}
+              ? `Signed in as ${user.email || 'an unrecognized account'}. Only the authorized Reet Riwaz admin account can access Catalogue Manager.`
+              : 'Sign in with the verified REET RIWAZ admin Google account to access Catalogue Manager.'}
           </p>
-          {!user && (
-            <button
-              type="button"
-              onClick={() => signInWithGoogle()}
-              className="w-full py-3 rounded-lg bg-[#5B1E25] text-[#FAF4EB] text-sm font-semibold cursor-pointer"
+
+          {authError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#7B1D24]/45 bg-[#FAF4EB] p-3.5 text-left text-xs leading-relaxed text-[#7B1D24] break-words"
             >
-              Sign In with Google
-            </button>
+              {authError}
+            </div>
+          )}
+
+          {!user ? (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={() => void signInWithGoogle()}
+                className="w-full py-3 rounded-lg bg-[#5B1E25] hover:bg-[#43141A] text-[#FAF4EB] text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                {authBusy ? 'Connecting to Google…' : 'Sign In with Google'}
+              </button>
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={() => void signInWithGoogle({ forceRedirect: true })}
+                className="w-full py-2.5 rounded-lg bg-[#EFE6D5] border border-[#5B1E25]/50 hover:border-[#5B1E25] text-[#5B1E25] text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                Sign In with Redirect (Android / Mobile)
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  await logout();
+                  await signInWithGoogle();
+                }}
+                className="w-full py-3 rounded-lg bg-[#5B1E25] hover:bg-[#43141A] text-[#FAF4EB] text-sm font-semibold transition-colors cursor-pointer"
+              >
+                Switch Google Account
+              </button>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="w-full py-2.5 rounded-lg bg-[#EFE6D5] border border-[#B7A489] text-[#261215] text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Sign Out
+              </button>
+            </div>
           )}
         </div>
       </main>

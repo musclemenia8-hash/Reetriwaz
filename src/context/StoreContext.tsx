@@ -8,8 +8,10 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -84,9 +86,12 @@ interface StoreContextValue {
   // Auth
   user: User | null;
   authReady: boolean;
+  authBusy: boolean;
+  authError: string;
+  clearAuthError: () => void;
   isAdmin: boolean;
   profile: UserProfile | null;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (options?: { forceRedirect?: boolean }) => Promise<void>;
   logout: () => Promise<void>;
   saveProfile: (next: Omit<UserProfile, 'uid' | 'updatedAt'>) => Promise<void>;
   // Cart & Wishlist
@@ -314,7 +319,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
   const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  const clearAuthError = useCallback(() => setAuthError(''), []);
 
   const [cart, setCart] = useState<CartEntry[]>(() => readLocalCart());
   const [wishlist, setWishlist] = useState<string[]>(() => readLocalWishlist());
@@ -394,18 +403,61 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void refreshCatalogue();
   }, [refreshCatalogue]);
 
-  // Listen to Firebase Auth state
+  // Complete any pending Google Sign-In redirect result safely (Android Chrome / standalone domains)
   useEffect(() => {
+    let active = true;
+    const formatAuthError = (err: unknown): string => {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      if (code === 'auth/unauthorized-domain') {
+        return `Sign-in blocked (${code}): "${host}" is not in Firebase Authorized Domains. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+      }
+      if (code === 'auth/popup-blocked') {
+        return 'Popup was blocked by your browser. Tap "Sign In with Redirect (Mobile)" below or allow popups.';
+      }
+      if (code === 'auth/popup-closed-by-user') {
+        return 'Sign-in window was closed before completing login. Please try again.';
+      }
+      if (code === 'auth/network-request-failed') {
+        return 'Network error while connecting to Google Sign-In. Check your internet connection and try again.';
+      }
+      if (code === 'auth/operation-not-allowed') {
+        return 'Google Sign-In provider is disabled in Firebase Console (auth/operation-not-allowed).';
+      }
+      const msg = err instanceof Error ? err.message : String(err);
+      return code ? `Google Sign-In failed (${code}): ${msg}` : `Google Sign-In failed: ${msg}`;
+    };
+
+    getRedirectResult(auth)
+      .then((result) => {
+        if (!active) return;
+        if (result?.user) {
+          setAuthError('');
+          showToast('Signed in to Reet Riwaz.');
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error('Google redirect result error:', err);
+        setAuthError(formatAuthError(err));
+      });
+
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      if (!active) return;
       setUser(nextUser);
       setAuthReady(true);
       if (nextUser) {
+        setAuthError('');
         try {
           const [prof, dbCart, dbWish] = await Promise.all([
             fetchUserProfile(nextUser.uid),
             fetchUserCart(nextUser.uid),
             fetchUserWishlist(nextUser.uid),
           ]);
+          if (!active) return;
           setProfile(prof);
           if (dbCart.length > 0) {
             setCart(dbCart);
@@ -423,8 +475,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setOrders([]);
       }
     });
-    return unsubscribe;
-  }, []);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [showToast]);
 
   const refreshOrders = useCallback(async () => {
     if (!user) {
@@ -481,12 +536,99 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [route, products, categories]);
 
-  const signInWithGoogle = useCallback(async () => {
-    await signInWithPopup(auth, googleProvider);
-    showToast('Signed in to Reet Riwaz.');
-  }, [showToast]);
+  const signInWithGoogle = useCallback(
+    async (options?: { forceRedirect?: boolean }) => {
+      setAuthError('');
+      setAuthBusy(true);
+
+      const describeError = (err: unknown): { code: string; message: string } => {
+        const code =
+          typeof err === 'object' && err !== null && 'code' in err
+            ? String((err as { code?: unknown }).code)
+            : '';
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        if (code === 'auth/unauthorized-domain') {
+          return {
+            code,
+            message: `Sign-in blocked (${code}): "${host}" is not authorized in Firebase Authentication. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`,
+          };
+        }
+        if (code === 'auth/popup-blocked') {
+          return {
+            code,
+            message: 'Popup was blocked by your browser. Switching to redirect sign-in...',
+          };
+        }
+        if (code === 'auth/popup-closed-by-user') {
+          return {
+            code,
+            message: 'Sign-in window was closed before completing login. Please try again.',
+          };
+        }
+        if (code === 'auth/cancelled-popup-request') {
+          return {
+            code,
+            message: 'Previous sign-in request was cancelled. Please tap Sign In once more.',
+          };
+        }
+        if (code === 'auth/network-request-failed') {
+          return {
+            code,
+            message: 'Network error while connecting to Google Sign-In. Please check your connection.',
+          };
+        }
+        if (code === 'auth/operation-not-allowed') {
+          return {
+            code,
+            message: 'Google Sign-In provider is disabled in Firebase Console (auth/operation-not-allowed).',
+          };
+        }
+        const rawMsg = err instanceof Error ? err.message : String(err);
+        return {
+          code,
+          message: code ? `Google Sign-In failed (${code}): ${rawMsg}` : `Google Sign-In failed: ${rawMsg}`,
+        };
+      };
+
+      try {
+        if (options?.forceRedirect) {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        // Keep popup primary (required inside AI Studio preview iframe)
+        await signInWithPopup(auth, googleProvider);
+        setAuthError('');
+        showToast('Signed in to Reet Riwaz.');
+      } catch (err) {
+        const info = describeError(err);
+        console.error('Google Sign-In error:', err);
+        const canFallbackToRedirect =
+          info.code === 'auth/popup-blocked' ||
+          info.code === 'auth/operation-not-supported-in-this-environment';
+        if (canFallbackToRedirect && typeof window !== 'undefined' && window.self === window.top) {
+          try {
+            showToast('Opening Google Sign-In redirect...');
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (redirectErr) {
+            const rInfo = describeError(redirectErr);
+            console.error('Redirect fallback error:', redirectErr);
+            setAuthError(rInfo.message);
+            showToast('Google Sign-In failed. See details on screen.');
+            return;
+          }
+        }
+        setAuthError(info.message);
+        showToast(info.code === 'auth/unauthorized-domain' ? 'Domain not authorized in Firebase.' : 'Google Sign-In could not complete.');
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [showToast]
+  );
 
   const logout = useCallback(async () => {
+    setAuthError('');
     await signOut(auth);
     showToast('Signed out.');
   }, [showToast]);
@@ -865,6 +1007,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     isUsingFallbackSeed,
     user,
     authReady,
+    authBusy,
+    authError,
+    clearAuthError,
     isAdmin,
     profile,
     signInWithGoogle,

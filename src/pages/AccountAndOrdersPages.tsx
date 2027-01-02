@@ -4,7 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { formatINR } from '../types/store';
 
 export function AccountPage() {
-  const { user, profile, isAdmin, signInWithGoogle, logout, saveProfile, navigate } = useStore();
+  const { user, profile, authBusy, authError, isAdmin, signInWithGoogle, logout, saveProfile, navigate } = useStore();
   const [displayName, setDisplayName] = useState('');
   const [phone, setPhone] = useState('');
   const [addressLine, setAddressLine] = useState('');
@@ -33,12 +33,21 @@ export function AccountPage() {
           <p className="text-sm text-[#381C20] leading-relaxed">
             Sign in with Google to save your shipping address, sync your wishlist &amp; cart across devices, and track order requests.
           </p>
+          {authError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#7B1D24]/45 bg-[#FAF4EB] p-3 text-left text-xs leading-relaxed text-[#7B1D24] break-words"
+            >
+              {authError}
+            </div>
+          )}
           <button
             type="button"
-            onClick={() => signInWithGoogle()}
-            className="w-full py-3 rounded-lg bg-[#5B1E25] hover:bg-[#43141A] text-[#FAF4EB] text-sm font-semibold transition-colors cursor-pointer"
+            disabled={authBusy}
+            onClick={() => void signInWithGoogle()}
+            className="w-full py-3 rounded-lg bg-[#5B1E25] hover:bg-[#43141A] text-[#FAF4EB] text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
           >
-            Continue with Google
+            {authBusy ? 'Connecting to Google…' : 'Continue with Google'}
           </button>
         </div>
       </main>
