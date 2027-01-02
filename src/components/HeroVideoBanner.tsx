@@ -42,7 +42,7 @@ export function HeroVideoBanner() {
             type: 'video',
             src: vid.src,
             label: vid.label,
-            action: () => navigate({ page: 'product', slug: vid.productSlug }),
+            action: () => navigate({ page: 'shop', categorySlug: vid.categorySlug }),
           }));
 
     const photoSlides: HeroSlide[] =

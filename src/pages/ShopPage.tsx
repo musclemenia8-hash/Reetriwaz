@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { BoutiqueImage } from '../components/BoutiqueImage';
 import { ProductCard } from '../components/ProductCard';
+import { getProductDisplayCode, hasConfirmedProductPrice } from '../types/store';
 
 export function ShopPage({
   filter = 'all',
@@ -39,27 +40,34 @@ export function ShopPage({
     if (q) {
       list = list.filter(
         (p) =>
+          getProductDisplayCode(p).toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
           p.shortDescription.toLowerCase().includes(q) ||
           p.description.toLowerCase().includes(q) ||
           p.designInfo.toLowerCase().includes(q) ||
+          p.fabricInfo.toLowerCase().includes(q) ||
+          p.specifications.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q)
       );
     }
 
     if (sortBy === 'price-asc') {
       list.sort((a, b) => {
-        if (a.discountedPrice <= 0 && b.discountedPrice <= 0) return 0;
-        if (a.discountedPrice <= 0) return 1;
-        if (b.discountedPrice <= 0) return -1;
-        return a.discountedPrice - b.discountedPrice;
+        const aOk = hasConfirmedProductPrice(a);
+        const bOk = hasConfirmedProductPrice(b);
+        if (!aOk && !bOk) return 0;
+        if (!aOk) return 1;
+        if (!bOk) return -1;
+        return (a.discountedPrice as number) - (b.discountedPrice as number);
       });
     } else if (sortBy === 'price-desc') {
       list.sort((a, b) => {
-        if (a.discountedPrice <= 0 && b.discountedPrice <= 0) return 0;
-        if (a.discountedPrice <= 0) return 1;
-        if (b.discountedPrice <= 0) return -1;
-        return b.discountedPrice - a.discountedPrice;
+        const aOk = hasConfirmedProductPrice(a);
+        const bOk = hasConfirmedProductPrice(b);
+        if (!aOk && !bOk) return 0;
+        if (!aOk) return 1;
+        if (!bOk) return -1;
+        return (b.discountedPrice as number) - (a.discountedPrice as number);
       });
     }
     return list;
@@ -98,7 +106,7 @@ export function ShopPage({
                   <BoutiqueImage
                     src={cat.imageUrl}
                     alt={cat.name}
-                    objectPosition={cat.imageUrl.toLowerCase().endsWith('.jpg') ? 'object-center' : 'object-top'}
+                    objectPosition={cat.imageUrl.toLowerCase().includes('image-01.jpg') ? 'object-top' : 'object-center'}
                     className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
@@ -157,7 +165,7 @@ export function ShopPage({
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by colour, pattern, name, or SKU..."
+            placeholder="Search by Product Code (e.g. PRODUCT-001), name, or details..."
             className="w-full bg-[#FAF4EB] border border-[#B7A489] rounded-xl pl-10 pr-4 py-3 text-sm text-[#261215] focus:outline-none focus:border-[#5B1E25]"
           />
         </div>

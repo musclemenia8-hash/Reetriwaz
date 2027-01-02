@@ -36,12 +36,14 @@ import {
   fetchUserWishlist,
   removeUserCartItem,
   removeUserWishlistItem,
+  replaceCatalogWithPhase1 as replaceCatalogWithPhase1Service,
   saveStoreSettings,
   saveUserProfile,
   seedInitialCatalogueIfMissing,
+  syncCompleteCatalogDetails as syncCompleteCatalogDetailsService,
+  syncPhase2Products as syncPhase2ProductsService,
   submitOrderRequest,
   submitReview,
-  syncBatch02AndFlatlays as syncBatch02Service,
   updateOrderStatusByAdmin,
   updateProductRecord,
   upsertUserCartItem,
@@ -51,11 +53,13 @@ import type {
   Category,
   OrderRequest,
   Product,
+  ProductStatus,
   Review,
   RouteView,
   StoreSettings,
   UserProfile,
 } from '../types/store';
+import { getProductDisplayCode, getProductDisplayTitle, hasConfirmedProductPrice } from '../types/store';
 
 const LOCAL_CART_KEY = 'reet_riwaz_cart_v1';
 const LOCAL_WISHLIST_KEY = 'reet_riwaz_wishlist_v1';
@@ -111,10 +115,28 @@ interface StoreContextValue {
   refreshOrders: () => Promise<void>;
   // Admin Actions
   syncInitialCatalogue: () => Promise<{ categoriesAdded: number; productsAdded: number }>;
-  syncBatch02AndFlatlays: () => Promise<{
-    productsAdded: number;
-    flatlaysUpdated: number;
-    categoriesUpdated: number;
+  replaceCatalogWithPhase1: () => Promise<{
+    backupDocId: string;
+    backedUpOldCount: number;
+    deletedOldCount: number;
+    categoriesRemoved: number;
+    phase1CreatedCount: number;
+    phase1PreservedCount: number;
+  }>;
+  syncPhase2Products: () => Promise<{
+    phase1VerifiedCount: number;
+    phase1MissingCodes: string[];
+    phase2CreatedCount: number;
+    phase2PreservedCount: number;
+    totalLiveAfterSync: number;
+  }>;
+  syncCompleteCatalogDetails: () => Promise<{
+    categoriesEnsured: number;
+    legacyCategoriesRemoved: number;
+    productsUpdated: number;
+    productsCreated: number;
+    newArrivalsCount: number;
+    bestSellersCount: number;
   }>;
   createNewCategory: (input: {
     name: string;
@@ -122,9 +144,28 @@ interface StoreContextValue {
     imageUrl: string;
     displayOrder: number;
   }) => Promise<Category>;
-  createNewProduct: (
-    input: Omit<Product, 'id' | 'slug' | 'createdBy' | 'createdAt' | 'updatedAt'>
-  ) => Promise<Product>;
+  createNewProduct: (input: {
+    name: string;
+    categoryId: string;
+    mainImage: string;
+    galleryImages: string[];
+    shortDescription: string;
+    description: string;
+    designInfo: string;
+    fabricInfo: string;
+    careInstructions: string;
+    highlights: string[];
+    specifications: string;
+    sizeInfo: string;
+    originalPrice: number | null;
+    discountedPrice: number | null;
+    inStock: boolean;
+    isActive: boolean;
+    status: ProductStatus;
+    isNewArrival: boolean;
+    isBestSeller: boolean;
+    batchLabel: string;
+  }) => Promise<Product>;
   updateProduct: (product: Product, patch: Partial<Product>) => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
   updateStoreSettings: (next: StoreSettings) => Promise<void>;
@@ -420,7 +461,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (route.page === 'product') {
       const prod = products.find((p) => p.slug === route.slug);
       document.title = prod
-        ? `${prod.name} – Reet Riwaz`
+        ? `${getProductDisplayTitle(prod)} – Reet Riwaz`
         : 'Product Details – Reet Riwaz';
     } else if (route.page === 'shop') {
       if (route.categorySlug) {
@@ -467,8 +508,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addToCart = useCallback(
     async (productId: string, quantity = 1) => {
       const target = products.find((p) => p.id === productId);
-      if (target && target.discountedPrice <= 0) {
-        showToast('Price for this piece is confirmed on enquiry.');
+      if (target && !hasConfirmedProductPrice(target)) {
+        showToast('Commercial details for this product are pending.');
         return;
       }
       let nextQty = quantity;
@@ -606,13 +647,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const items = cart
         .map((entry) => {
           const prod = products.find((p) => p.id === entry.productId);
-          if (!prod) return null;
+          if (!prod || !hasConfirmedProductPrice(prod)) return null;
           return {
             productId: prod.id,
-            sku: prod.sku,
-            name: prod.name,
+            sku: getProductDisplayCode(prod),
+            name: getProductDisplayTitle(prod),
             image: prod.mainImage,
-            unitPrice: prod.discountedPrice,
+            unitPrice: prod.discountedPrice as number,
             quantity: entry.quantity,
           };
         })
@@ -654,12 +695,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return result;
   }, [user, isAdmin, refreshCatalogue, showToast]);
 
-  const syncBatch02AndFlatlays = useCallback(async () => {
+  const replaceCatalogWithPhase1 = useCallback(async () => {
     if (!user || !isAdmin) throw new Error('Admin access required.');
-    const result = await syncBatch02Service(user.uid);
+    const result = await replaceCatalogWithPhase1Service(user.uid);
     await refreshCatalogue();
     showToast(
-      `Synced ${result.productsAdded} new product(s), ${result.flatlaysUpdated} primary flat-lay(s), and ${result.categoriesUpdated} category image(s).`
+      `Backup saved. Removed ${result.deletedOldCount} old record(s); ${result.phase1CreatedCount} created, ${result.phase1PreservedCount} preserved.`
+    );
+    return result;
+  }, [user, isAdmin, refreshCatalogue, showToast]);
+
+  const syncPhase2Products = useCallback(async () => {
+    if (!user || !isAdmin) throw new Error('Admin access required.');
+    const result = await syncPhase2ProductsService(user.uid);
+    await refreshCatalogue();
+    showToast(
+      `Phase 2 synced: ${result.phase2CreatedCount} added, ${result.phase2PreservedCount} already existed. Phase 1 verified: ${result.phase1VerifiedCount}/15.`
+    );
+    return result;
+  }, [user, isAdmin, refreshCatalogue, showToast]);
+
+  const syncCompleteCatalogDetails = useCallback(async () => {
+    if (!user || !isAdmin) throw new Error('Admin access required.');
+    const result = await syncCompleteCatalogDetailsService(user.uid);
+    await refreshCatalogue();
+    showToast(
+      `Catalog synced: ${result.productsUpdated} updated, ${result.productsCreated} added across ${result.categoriesEnsured} categories.`
     );
     return result;
   }, [user, isAdmin, refreshCatalogue, showToast]);
@@ -684,17 +745,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const createNewProduct = useCallback(
-    async (input: Omit<Product, 'id' | 'slug' | 'createdBy' | 'createdAt' | 'updatedAt'>) => {
+    async (input: {
+      name: string;
+      categoryId: string;
+      mainImage: string;
+      galleryImages: string[];
+      shortDescription: string;
+      description: string;
+      designInfo: string;
+      fabricInfo: string;
+      careInstructions: string;
+      highlights: string[];
+      specifications: string;
+      sizeInfo: string;
+      originalPrice: number | null;
+      discountedPrice: number | null;
+      inStock: boolean;
+      isActive: boolean;
+      status: ProductStatus;
+      isNewArrival: boolean;
+      isBestSeller: boolean;
+      batchLabel: string;
+    }) => {
       if (!user || !isAdmin) throw new Error('Admin access required.');
       if (isUsingFallbackSeed) {
         await seedInitialCatalogueIfMissing(user.uid);
       }
-      const created = await addNewProduct(user.uid, input);
+      const created = await addNewProduct(user.uid, products, input);
       await refreshCatalogue();
-      showToast(`Added "${created.name}" to catalogue.`);
+      showToast(`Added ${created.productCode} to catalogue.`);
       return created;
     },
-    [user, isAdmin, isUsingFallbackSeed, refreshCatalogue, showToast]
+    [user, isAdmin, isUsingFallbackSeed, products, refreshCatalogue, showToast]
   );
 
   const updateProduct = useCallback(
@@ -802,7 +884,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     cancelOrder,
     refreshOrders,
     syncInitialCatalogue,
-    syncBatch02AndFlatlays,
+    replaceCatalogWithPhase1,
+    syncPhase2Products,
+    syncCompleteCatalogDetails,
     createNewCategory,
     createNewProduct,
     updateProduct,

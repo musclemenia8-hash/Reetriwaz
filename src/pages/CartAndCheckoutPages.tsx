@@ -11,7 +11,7 @@ import {
 import { BRAND_CONTACT } from '../data/initialCatalog';
 import { useStore } from '../context/StoreContext';
 import type { OrderRequest } from '../types/store';
-import { formatINR } from '../types/store';
+import { formatINR, getProductDisplayTitle } from '../types/store';
 import { BoutiqueImage } from '../components/BoutiqueImage';
 import { ProductCard } from '../components/ProductCard';
 
@@ -76,7 +76,11 @@ export function CartPage() {
   );
 
   const subtotal = useMemo(
-    () => detailedItems.reduce((sum, x) => sum + x.product.discountedPrice * x.entry.quantity, 0),
+    () =>
+      detailedItems.reduce(
+        (sum, x) => sum + (Number(x.product.discountedPrice) || 0) * x.entry.quantity,
+        0
+      ),
     [detailedItems]
   );
 
@@ -119,7 +123,7 @@ export function CartPage() {
                 >
                   <BoutiqueImage
                     src={product.mainImage}
-                    alt={product.name}
+                    alt={getProductDisplayTitle(product)}
                     className="w-full h-full"
                   />
                 </div>
@@ -128,10 +132,10 @@ export function CartPage() {
                     onClick={() => navigate({ page: 'product', slug: product.slug })}
                     className="font-serif-luxury text-lg sm:text-xl font-semibold text-[#261215] cursor-pointer hover:text-[#5B1E25] line-clamp-2"
                   >
-                    {product.name}
+                    {getProductDisplayTitle(product)}
                   </h2>
                   <p className="text-xs text-[#4B272C] mt-0.5 tabular-nums">
-                    {formatINR(product.discountedPrice)} each
+                    {formatINR(Number(product.discountedPrice) || 0)} each
                   </p>
                   <div className="mt-3 flex items-center justify-between gap-3 flex-wrap">
                     <div className="inline-flex items-center rounded-lg bg-[#FAF4EB]/80 border border-[#5B1E25]/20">
@@ -157,12 +161,12 @@ export function CartPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm sm:text-base font-semibold text-[#261215] tabular-nums">
-                        {formatINR(product.discountedPrice * entry.quantity)}
+                        {formatINR((Number(product.discountedPrice) || 0) * entry.quantity)}
                       </span>
                       <button
                         type="button"
                         onClick={() => removeFromCart(product.id)}
-                        aria-label={`Remove ${product.name}`}
+                        aria-label={`Remove ${getProductDisplayTitle(product)}`}
                         className="p-1.5 text-[#5B1E25] hover:bg-[#5B1E25]/10 rounded-lg cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -240,7 +244,10 @@ export function CheckoutPage() {
     [cart, products]
   );
 
-  const subtotal = items.reduce((sum, x) => sum + x.product.discountedPrice * x.qty, 0);
+  const subtotal = items.reduce(
+    (sum, x) => sum + (Number(x.product.discountedPrice) || 0) * x.qty,
+    0
+  );
 
   if (submittedOrder) {
     return (
@@ -464,19 +471,19 @@ export function CheckoutPage() {
                 <div key={product.id} className="pt-3 first:pt-0 flex gap-3 items-center">
                   <BoutiqueImage
                     src={product.mainImage}
-                    alt={product.name}
+                    alt={getProductDisplayTitle(product)}
                     className="w-14 aspect-[3/4] rounded-lg shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-[#261215] line-clamp-1">
-                      {product.name}
+                      {getProductDisplayTitle(product)}
                     </p>
                     <p className="text-xs text-[#3F2024] tabular-nums">
-                      Qty {qty} · {formatINR(product.discountedPrice)}
+                      Qty {qty} · {formatINR(Number(product.discountedPrice) || 0)}
                     </p>
                   </div>
                   <span className="text-sm font-semibold text-[#261215] tabular-nums">
-                    {formatINR(product.discountedPrice * qty)}
+                    {formatINR((Number(product.discountedPrice) || 0) * qty)}
                   </span>
                 </div>
               ))}

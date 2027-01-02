@@ -9,7 +9,13 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { formatINR, getPricingMeta } from '../types/store';
+import {
+  formatINR,
+  getPricingMeta,
+  getProductDisplayCode,
+  getProductDisplayTitle,
+  hasConfirmedProductPrice,
+} from '../types/store';
 import { BoutiqueImage } from '../components/BoutiqueImage';
 import { ProductCard } from '../components/ProductCard';
 
@@ -51,7 +57,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
     }
   }, [user, authorName]);
 
-  // Inject dynamic Product JSON-LD for SEO (Part 21)
+  // Inject dynamic Product JSON-LD for SEO (only confirmed details)
   useEffect(() => {
     if (!product) return;
     const scriptId = 'reet-riwaz-product-ld';
@@ -64,13 +70,15 @@ export function ProductDetailPage({ slug }: { slug: string }) {
     const schema: Record<string, unknown> = {
       '@context': 'https://schema.org',
       '@type': 'Product',
-      name: product.name,
-      sku: product.sku,
-      description: product.description,
+      name: getProductDisplayTitle(product),
+      sku: getProductDisplayCode(product),
       image: product.galleryImages,
       brand: { '@type': 'Brand', name: 'Reet Riwaz' },
     };
-    if (product.discountedPrice > 0) {
+    if (product.description) {
+      schema.description = product.description;
+    }
+    if (hasConfirmedProductPrice(product)) {
       schema.offers = {
         '@type': 'Offer',
         priceCurrency: 'INR',
@@ -98,7 +106,6 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   const recommended = useMemo(() => {
     if (!product) return [];
     const others = products.filter((p) => p.id !== product.id);
-    // Prioritize same category first, then other sarees
     const sameCat = others.filter((p) => p.categoryId === product.categoryId);
     const diffCat = others.filter((p) => p.categoryId !== product.categoryId);
     return [...sameCat, ...diffCat].slice(0, 4);
@@ -125,13 +132,26 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   }
 
   const category = getCategoryById(product.categoryId);
-  const hasConfirmedPrice = product.discountedPrice > 0;
+  const displayCode = getProductDisplayCode(product);
+  const displayTitle = getProductDisplayTitle(product);
+  const hasNamedTitle = Boolean(product.name && product.name.trim());
+  const hasConfirmedPrice = hasConfirmedProductPrice(product);
   const pricing = getPricingMeta(product.originalPrice, product.discountedPrice);
   const gallery = product.galleryImages.length > 0 ? product.galleryImages : [product.mainImage];
   const activeImage = gallery[Math.min(selectedIndex, gallery.length - 1)];
   const wished = isWishlisted(product.id);
   const getImgPosition = (url: string) =>
-    url.toLowerCase().endsWith('.jpg') ? 'object-center' : 'object-top';
+    url.toLowerCase().includes('image-01.jpg') ? 'object-top' : 'object-center';
+
+  const hasAnyDetails = Boolean(
+    product.description ||
+      product.designInfo ||
+      product.fabricInfo ||
+      product.careInstructions ||
+      product.specifications ||
+      product.sizeInfo ||
+      (product.highlights && product.highlights.length > 0)
+  );
 
   const handleBuyNow = async () => {
     await addToCart(product.id, 1);
@@ -169,14 +189,14 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         <span>Back to Boutique</span>
       </button>
 
-      {/* Main Split: Gallery Left / Contiguous Purchase Module Right */}
+      {/* Main Split: Gallery Left / Contiguous Module Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* A. Product Gallery */}
+        {/* A. Product Gallery — Unmodified original photos */}
         <div className="lg:col-span-7 space-y-3.5">
           <div className="relative aspect-[3/4] w-full max-w-xl mx-auto lg:max-w-none rounded-2xl overflow-hidden bg-[#D5C3AC] border border-[#9E8A6E]/35 shadow-lg group">
             <BoutiqueImage
               src={activeImage}
-              alt={`${product.name} — view ${selectedIndex + 1}`}
+              alt={`${displayTitle} — photo ${selectedIndex + 1}`}
               objectPosition={getImgPosition(activeImage)}
               loading="eager"
               className="w-full h-full transition-transform duration-500"
@@ -200,7 +220,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                   key={`${product.id}-thumb-${idx}`}
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  aria-label={`View photo ${idx + 1} of ${product.name}`}
+                  aria-label={`View photo ${idx + 1} of ${displayTitle}`}
                   className={`relative aspect-[3/4] rounded-xl overflow-hidden bg-[#D5C3AC] transition-all cursor-pointer ${
                     idx === selectedIndex
                       ? 'ring-2 ring-[#5B1E25] ring-offset-2 ring-offset-[#E7DCC7]'
@@ -209,7 +229,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 >
                   <BoutiqueImage
                     src={imgUrl}
-                    alt={`${product.name} thumbnail ${idx + 1}`}
+                    alt={`${displayTitle} thumbnail ${idx + 1}`}
                     objectPosition={getImgPosition(imgUrl)}
                     className="w-full h-full"
                   />
@@ -219,11 +239,11 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           )}
         </div>
 
-        {/* B–E. Product Name, Pricing, Purchase Buttons, Detailed Description */}
+        {/* B–E. Product Code, Pricing (only when confirmed), Actions, Details (only when populated) */}
         <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
           <div className="reet-rose-card rounded-2xl p-6 sm:p-8 space-y-5">
             <div>
-              <div className="flex items-center gap-2 text-xs text-[#4B272C] mb-2">
+              <div className="flex items-center gap-2 text-xs text-[#4B272C] mb-2 flex-wrap">
                 {category && (
                   <button
                     type="button"
@@ -234,14 +254,14 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                   </button>
                 )}
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">SKU: {product.sku}</span>
+                <span className="tabular-nums font-semibold">Code: {displayCode}</span>
               </div>
-              <h1 className="font-serif-luxury text-[1.95rem] sm:text-[2.55rem] font-semibold leading-[1.18] text-[#261215]">
-                {product.name}
+              <h1 className="font-serif-luxury text-[1.95rem] sm:text-[2.55rem] font-semibold leading-[1.18] text-[#261215] tabular-nums">
+                {displayTitle}
               </h1>
             </div>
 
-            {/* C. Editable Individual Pricing */}
+            {/* Pricing Section — Never displays fake or invented prices */}
             <div className="pt-2 pb-3 border-y border-[#5B1E25]/18 space-y-1.5 tabular-nums">
               {hasConfirmedPrice ? (
                 <>
@@ -272,16 +292,16 @@ export function ProductDetailPage({ slug }: { slug: string }) {
               ) : (
                 <>
                   <p className="font-serif-luxury text-2xl font-semibold text-[#261215]">
-                    Price on Enquiry
+                    Information Pending
                   </p>
                   <p className="text-xs text-[#4B272C] leading-relaxed">
-                    Official pricing, fabric details, and current stock availability will be confirmed directly by the boutique.
+                    Official name, pricing, and fabric details for <strong>{displayCode}</strong> will be updated by the boutique.
                   </p>
                 </>
               )}
             </div>
 
-            {/* D. Functional Purchase Buttons */}
+            {/* Actions */}
             {hasConfirmedPrice ? (
               <div className="space-y-2.5">
                 <button
@@ -322,7 +342,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                   onClick={() => navigate({ page: 'contact' })}
                   className="w-full py-3.5 px-6 rounded-lg bg-[#5B1E25] hover:bg-[#43141A] text-[#FAF4EB] text-sm font-semibold tracking-[0.06em] transition-colors cursor-pointer"
                 >
-                  ENQUIRE FOR PRICE
+                  ENQUIRE ({displayCode})
                 </button>
                 <button
                   type="button"
@@ -352,48 +372,127 @@ export function ProductDetailPage({ slug }: { slug: string }) {
             </div>
           </div>
 
-          {/* E. Detailed Product Information — Zero invented fabric composition */}
+          {/* Product Details — Structured e-commerce specification format */}
           <div className="rounded-2xl border border-[#C89797]/65 bg-[#EFE6D5]/80 p-6 space-y-4">
             <h2 className="font-serif-luxury text-2xl font-semibold text-[#261215]">
               Product Details
             </h2>
-            <p className="text-sm text-[#3F2024] leading-relaxed">
-              {product.description}
-            </p>
-            <dl className="divide-y divide-[#CBB89D] text-sm pt-2">
+            <dl className="divide-y divide-[#CBB89D] text-sm pt-1">
               <div className="py-2.5 flex justify-between gap-4">
-                <dt className="text-[#654549]">Product Name</dt>
-                <dd className="text-[#261215] font-medium text-right">{product.name}</dd>
+                <dt className="text-[#654549] shrink-0">Product Code</dt>
+                <dd className="text-[#261215] font-semibold text-right tabular-nums">{displayCode}</dd>
               </div>
-              {product.designInfo && (
-                <div className="py-2.5 space-y-1">
-                  <dt className="text-[#654549]">Design &amp; Visual Details</dt>
-                  <dd className="text-[#261215] leading-relaxed">{product.designInfo}</dd>
+              {hasNamedTitle && (
+                <div className="py-2.5 flex justify-between gap-4">
+                  <dt className="text-[#654549] shrink-0">Product Name</dt>
+                  <dd className="text-[#261215] font-medium text-right">{product.name}</dd>
                 </div>
               )}
-              {product.fabricInfo ? (
+              {(() => {
+                const parsedSpecs = (product.specifications || '')
+                  .split('\n')
+                  .map((line) => line.trim())
+                  .filter(Boolean)
+                  .map((line) => {
+                    const idx = line.indexOf(':');
+                    if (idx <= 0) return null;
+                    return {
+                      label: line.slice(0, idx).trim(),
+                      value: line.slice(idx + 1).trim(),
+                    };
+                  })
+                  .filter((x): x is { label: string; value: string } => Boolean(x && x.value));
+
+                if (parsedSpecs.length > 0) {
+                  return parsedSpecs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className={
+                        spec.label.toLowerCase() === 'design'
+                          ? 'py-2.5 space-y-1'
+                          : 'py-2.5 flex justify-between gap-4'
+                      }
+                    >
+                      <dt className="text-[#654549] shrink-0">{spec.label}</dt>
+                      <dd
+                        className={
+                          spec.label.toLowerCase() === 'design'
+                            ? 'text-[#261215] leading-relaxed'
+                            : 'text-[#261215] font-medium text-right'
+                        }
+                      >
+                        {spec.value}
+                      </dd>
+                    </div>
+                  ));
+                }
+
+                return (
+                  <>
+                    {product.fabricInfo && (
+                      <div className="py-2.5 flex justify-between gap-4">
+                        <dt className="text-[#654549] shrink-0">Fabric</dt>
+                        <dd className="text-[#261215] font-medium text-right">{product.fabricInfo}</dd>
+                      </div>
+                    )}
+                    {product.designInfo && (
+                      <div className="py-2.5 space-y-1">
+                        <dt className="text-[#654549] shrink-0">Design</dt>
+                        <dd className="text-[#261215] leading-relaxed">{product.designInfo}</dd>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+              {hasConfirmedPrice && (
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-[#654549]">Fabric</dt>
-                  <dd className="text-[#261215] font-medium text-right">{product.fabricInfo}</dd>
+                  <dt className="text-[#654549] shrink-0">Price</dt>
+                  <dd className="text-[#261215] font-bold text-right tabular-nums">
+                    {formatINR(pricing.discountedPrice)}
+                  </dd>
                 </div>
-              ) : (
+              )}
+              {product.highlights && product.highlights.length > 0 && (
+                <div className="py-2.5 space-y-1">
+                  <dt className="text-[#654549]">Highlights</dt>
+                  <dd className="text-[#261215]">
+                    <ul className="list-disc pl-5 space-y-1">
+                      {product.highlights.map((h, i) => (
+                        <li key={i}>{h}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+              {product.sizeInfo && (
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-[#654549]">Fabric Composition</dt>
-                  <dd className="text-[#523035] italic text-right">Confirmed on enquiry</dd>
+                  <dt className="text-[#654549] shrink-0">Size</dt>
+                  <dd className="text-[#261215] font-medium text-right">{product.sizeInfo}</dd>
                 </div>
               )}
               {product.careInstructions && (
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-[#654549]">Care Instructions</dt>
+                  <dt className="text-[#654549] shrink-0">Care Instructions</dt>
                   <dd className="text-[#261215] text-right">{product.careInstructions}</dd>
                 </div>
               )}
+              <div className="py-2.5 flex justify-between gap-4">
+                <dt className="text-[#654549] shrink-0">Photographs</dt>
+                <dd className="text-[#261215] font-medium text-right tabular-nums">
+                  {gallery.length} original {gallery.length === 1 ? 'image' : 'images'}
+                </dd>
+              </div>
             </dl>
+            {!hasAnyDetails && (
+              <p className="text-xs text-[#654549] italic">
+                Additional commercial specifications will appear once added in the Catalogue Manager.
+              </p>
+            )}
           </div>
         </div>
       </div>
 
-      {/* F. Genuine Product-Specific Customer Reviews */}
+      {/* Genuine Product-Specific Customer Reviews */}
       <section className="mt-16 pt-12 border-t border-[#CBB89D] max-w-4xl">
         <h2 className="font-serif-luxury text-2xl sm:text-3xl font-semibold text-[#261215] mb-6">
           Customer Reviews
@@ -423,7 +522,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           </div>
         ) : (
           <p className="text-sm text-[#5A393E] mb-8">
-            No reviews yet for this saree. Genuine reviews submitted by signed-in patrons will appear here.
+            No reviews yet for {displayCode}. Genuine reviews submitted by signed-in patrons will appear here.
           </p>
         )}
 
@@ -499,11 +598,11 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* G. Recommended Products (never recommends itself) */}
+      {/* Recommended Products (never recommends itself) */}
       {recommended.length > 0 && (
         <section className="mt-16 pt-12 border-t border-[#CBB89D]">
           <h2 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#0E1A11] mb-6 text-center">
-            You May Also Like
+            Explore More Sarees
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
             {recommended.map((item) => (
@@ -532,7 +631,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           </button>
           <img
             src={activeImage}
-            alt={product.name}
+            alt={displayTitle}
             onClick={(e) => e.stopPropagation()}
             className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
           />

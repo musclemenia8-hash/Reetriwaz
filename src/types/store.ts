@@ -14,6 +14,8 @@ export type RouteView =
   | { page: 'policy'; type: 'shipping' | 'returns' | 'privacy' | 'terms' | 'faqs' }
   | { page: 'admin' };
 
+export type ProductStatus = 'pending_information' | 'active' | 'draft';
+
 export interface Category {
   id: string;
   name: string;
@@ -27,20 +29,27 @@ export interface Category {
 
 export interface Product {
   id: string;
+  productCode: string; // Permanent immutable code: PRODUCT-001, PRODUCT-002, ...
   sku: string;
-  name: string;
+  name: string; // Blank ('') until confirmed by owner
   slug: string;
   categoryId: string;
   mainImage: string;
   galleryImages: string[];
-  shortDescription: string;
-  description: string;
+  shortDescription: string; // Blank ('') until confirmed by owner
+  description: string; // Blank ('') until confirmed by owner
   designInfo: string;
   fabricInfo: string;
   careInstructions: string;
-  originalPrice: number;
-  discountedPrice: number;
+  highlights: string[];
+  specifications: string;
+  sizeInfo: string;
+  originalPrice: number | null; // null until confirmed by owner
+  discountedPrice: number | null; // null until confirmed by owner
+  discountPercent: number | null; // null until confirmed by owner
   inStock: boolean;
+  isActive: boolean;
+  status: ProductStatus;
   isNewArrival: boolean;
   isBestSeller: boolean;
   batchLabel: string;
@@ -140,7 +149,10 @@ export interface ProductPricingMeta {
   discountPercent: number;
 }
 
-export function getPricingMeta(originalPrice: number, discountedPrice: number): ProductPricingMeta {
+export function getPricingMeta(
+  originalPrice: number | null | undefined,
+  discountedPrice: number | null | undefined
+): ProductPricingMeta {
   const safeOriginal = Math.max(0, Number(originalPrice) || 0);
   const safeDiscounted = Math.max(0, Math.min(safeOriginal, Number(discountedPrice) || 0));
   const discountAmount = safeOriginal - safeDiscounted;
@@ -151,6 +163,46 @@ export function getPricingMeta(originalPrice: number, discountedPrice: number): 
     discountAmount,
     discountPercent,
   };
+}
+
+export function getProductDisplayCode(product: Pick<Product, 'productCode' | 'sku' | 'id'>): string {
+  return product.productCode || product.sku || product.id.toUpperCase();
+}
+
+export function getProductDisplayTitle(
+  product: Pick<Product, 'name' | 'productCode' | 'sku' | 'id'>
+): string {
+  const cleanName = typeof product.name === 'string' ? product.name.trim() : '';
+  return cleanName || getProductDisplayCode(product);
+}
+
+export function hasConfirmedProductPrice(
+  product: Pick<Product, 'discountedPrice' | 'status'>
+): boolean {
+  return (
+    product.status !== 'pending_information' &&
+    typeof product.discountedPrice === 'number' &&
+    Number.isFinite(product.discountedPrice) &&
+    product.discountedPrice > 0
+  );
+}
+
+export function getNextProductCode(
+  products: Array<Pick<Product, 'productCode' | 'sku'>>,
+  minimumHighest = 25
+): string {
+  let maxNum = minimumHighest;
+  for (const p of products) {
+    const candidate = p.productCode || p.sku || '';
+    const match = candidate.match(/^PRODUCT-(\d+)$/i);
+    if (match) {
+      const n = Number(match[1]);
+      if (Number.isFinite(n) && n > maxNum) {
+        maxNum = n;
+      }
+    }
+  }
+  return `PRODUCT-${String(maxNum + 1).padStart(3, '0')}`;
 }
 
 export function formatINR(amount: number): string {

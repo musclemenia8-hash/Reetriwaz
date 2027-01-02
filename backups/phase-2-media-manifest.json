@@ -1,0 +1,326 @@
+{
+  "phase": "Phase 2",
+  "createdAt": "2027-01-02T05:04:32.369357+00:00",
+  "batchLabel": "Phase 2",
+  "totalSourcePhotos": 40,
+  "exactDuplicatesSkipped": 0,
+  "nearDuplicateVisualNote": [
+    {
+      "productCode": "PRODUCT-016",
+      "files": [
+        "IMG-20270101-WA0093_d60cf2fb.jpg (image-02.jpg, 917x1088)",
+        "IMG-20270101-WA0037_9a4c882e.jpg (image-03.jpg, 1079x1280)"
+      ],
+      "note": "Distinct files with different SHA-256 hashes and framing/crops of the same yellow saree flat-lay; both preserved unmodified."
+    }
+  ],
+  "deviceWatermarkNote": [
+    {
+      "productCode": "PRODUCT-020",
+      "file": "IMG-20270101-WA0055_6fd2755f.jpg (image-04.jpg)",
+      "note": "Original source photograph includes subtle bottom-left Galaxy Z Fold8 Ultra watermark; preserved unmodified."
+    }
+  ],
+  "products": {
+    "PRODUCT-016": [
+      {
+        "targetPath": "/assets/products/PRODUCT-016/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0089_e05b3264.jpg",
+        "role": "primary_model_drape",
+        "bytes": 214113,
+        "sha256": "e05b326451570e48929896f35c321022b91550593b6d25ff260bdf4cd4063d9c"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-016/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0093_d60cf2fb.jpg",
+        "role": "gallery_angle",
+        "bytes": 214188,
+        "sha256": "d60cf2fb01bbead796dc8bed671a44ac7a99a02fcc5de6916a588e6e789f9900"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-016/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0037_9a4c882e.jpg",
+        "role": "gallery_angle",
+        "bytes": 232854,
+        "sha256": "9a4c882eaff5dca05fd88185371f56a7b9139d31ae61a1afccd135de503ddef4"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-016/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0092_f6ac77e8.jpg",
+        "role": "gallery_angle",
+        "bytes": 1265793,
+        "sha256": "f6ac77e8ff32cfc5469324b542941dd55a450b742beab4b2106486e77de08381"
+      }
+    ],
+    "PRODUCT-017": [
+      {
+        "targetPath": "/assets/products/PRODUCT-017/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0132_c8afdf5f.jpg",
+        "role": "primary_model_drape",
+        "bytes": 168335,
+        "sha256": "c8afdf5f2863f3daab581596cb50105c81ca84bfad375e96ea715e24b8611e75"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-017/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0128_ffbea69d.jpg",
+        "role": "gallery_angle",
+        "bytes": 354500,
+        "sha256": "ffbea69ddff10de252be075a027039e5af077ae35734bcb942018dda2944a6ba"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-017/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0131_88b61c10.jpg",
+        "role": "gallery_angle",
+        "bytes": 912507,
+        "sha256": "88b61c106a93b2b2933748fbfe89aeadb4e57668dd37b396b761d28686382a4d"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-017/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0135_3d21ee62.jpg",
+        "role": "gallery_angle",
+        "bytes": 1103108,
+        "sha256": "3d21ee62104b078fd93278bf9a94fa9f6b43c5a8bf690564cd57a65055a86114"
+      }
+    ],
+    "PRODUCT-018": [
+      {
+        "targetPath": "/assets/products/PRODUCT-018/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0159_977f404d.jpg",
+        "role": "primary_model_drape",
+        "bytes": 143836,
+        "sha256": "977f404dfc5f8ef5000322e7405ed6c8e79f16caa34bfc190e979e24d0525342"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-018/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0155_45ae890f.jpg",
+        "role": "gallery_angle",
+        "bytes": 1222216,
+        "sha256": "45ae890fbbceb4e1851392c31e4403af1a6775cae36ef61b8f934739f44de21f"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-018/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0152_9a7311e3.jpg",
+        "role": "gallery_angle",
+        "bytes": 1245921,
+        "sha256": "9a7311e3dfa9247af08704be850ec2c6306dcdcc5aac18c04cfef4acd483352d"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-018/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0158_db6ca987.jpg",
+        "role": "gallery_angle",
+        "bytes": 1673307,
+        "sha256": "db6ca98732f6660d78a3b978f6f9f7c2dc30bd3329c75052dc4d1b005b7a3b8b"
+      }
+    ],
+    "PRODUCT-019": [
+      {
+        "targetPath": "/assets/products/PRODUCT-019/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0146_a90937b8.jpg",
+        "role": "primary_model_drape",
+        "bytes": 141047,
+        "sha256": "a90937b830940f20a7a33c06d97833d5a125982137b1298647d097479ff9260d"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-019/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0140_8f633182.jpg",
+        "role": "gallery_angle",
+        "bytes": 214424,
+        "sha256": "8f6331825040adcd8fdd64b287a149387f51ee833b71a5f63f815e69c19c78d1"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-019/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0145_ecbcd4ac.jpg",
+        "role": "gallery_angle",
+        "bytes": 681493,
+        "sha256": "ecbcd4aca7042767219eccd7c5138df68d1f40af7fa672f63b412f010aeb9d7c"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-019/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0142_0de73ed8.jpg",
+        "role": "gallery_angle",
+        "bytes": 1258563,
+        "sha256": "0de73ed8c5034dcd357c60c5c1e63456f9b0a4783a53d9389d76dd5b0be6bb42"
+      }
+    ],
+    "PRODUCT-020": [
+      {
+        "targetPath": "/assets/products/PRODUCT-020/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0094_76fd7cc4.jpg",
+        "role": "primary_model_drape",
+        "bytes": 229235,
+        "sha256": "76fd7cc450b017ce295d98cc500bfc840b49d39e9361f507cea0d8c6bddceee3"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-020/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0095_d11bc4ab.jpg",
+        "role": "gallery_angle",
+        "bytes": 244378,
+        "sha256": "d11bc4abba6cd9864645f209a08190539eaa99daaaf77ef4b472bd53bb4fe7fb"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-020/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0098_7616fa35.jpg",
+        "role": "gallery_angle",
+        "bytes": 1655629,
+        "sha256": "7616fa357f99ac7f979dd5d3fcc3dcff313e8f266db701b2addce68c039c0b2f"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-020/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0055_6fd2755f.jpg",
+        "role": "gallery_angle",
+        "bytes": 2563669,
+        "sha256": "6fd2755f037d4c107f3ecbdeb7b6bcd518e5b2363672ab8c612cdf330d3cf0ae"
+      }
+    ],
+    "PRODUCT-021": [
+      {
+        "targetPath": "/assets/products/PRODUCT-021/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0108_42e091eb.jpg",
+        "role": "primary_model_drape",
+        "bytes": 242032,
+        "sha256": "42e091eb0c35b8d9a8e2e1a8429668a6779f4a65297ef0f0f8b357bb81afc9b8"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-021/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0107_e3707dd4.jpg",
+        "role": "gallery_angle",
+        "bytes": 1141787,
+        "sha256": "e3707dd4623eb7a1dc1177d6332c85f86cb3ea2470ecd5dc9d488e39672c58fb"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-021/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0111_621ecd8b.jpg",
+        "role": "gallery_angle",
+        "bytes": 1305446,
+        "sha256": "621ecd8b6eb876cb0b6be726afec314558282548c758c36c905dec555084ef90"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-021/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0104_955840c1.jpg",
+        "role": "gallery_angle",
+        "bytes": 1329482,
+        "sha256": "955840c1bdfe957e2179a72d382c3903904b74796d07143714a4efd668cc4963"
+      }
+    ],
+    "PRODUCT-022": [
+      {
+        "targetPath": "/assets/products/PRODUCT-022/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0124_a0c64c0f.jpg",
+        "role": "primary_model_drape",
+        "bytes": 213675,
+        "sha256": "a0c64c0fac3a677e44474855a0298bfcfa5b82b1af77a2488fa351aba9b524a1"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-022/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0123_fca95107.jpg",
+        "role": "gallery_angle",
+        "bytes": 766341,
+        "sha256": "fca951075cd5d2fe10535730e8e70807735d772b4fedab162bbaddacca017b6e"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-022/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0117_da037e99.jpg",
+        "role": "gallery_angle",
+        "bytes": 801980,
+        "sha256": "da037e99f10a031ccd56624d984272fbb5b240b5623905df55d292e0ee990516"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-022/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0120_9abeb5e0.jpg",
+        "role": "gallery_angle",
+        "bytes": 1251205,
+        "sha256": "9abeb5e0f95740bcaf2789c46207768a97a7418d9ccbaeb23c9f8a497f5b9fac"
+      }
+    ],
+    "PRODUCT-023": [
+      {
+        "targetPath": "/assets/products/PRODUCT-023/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0167_76d18b14.jpg",
+        "role": "primary_model_drape",
+        "bytes": 125342,
+        "sha256": "76d18b141bb4f7c774113644dc1ca3e518060dfa697371ba643a9709d97fabc1"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-023/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0163_40a689ec.jpg",
+        "role": "gallery_angle",
+        "bytes": 431753,
+        "sha256": "40a689ec747ac06c721e95a489bfd640bb21e0b407066ed23caee00b3d95d052"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-023/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0166_73bc0de7.jpg",
+        "role": "gallery_angle",
+        "bytes": 1285268,
+        "sha256": "73bc0de7452db5884ac0e5a445446c7eb4bb4191849639e7f4c970c6a179b813"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-023/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0184_763eacc3.jpg",
+        "role": "gallery_angle",
+        "bytes": 1731683,
+        "sha256": "763eacc3022f5110dfdc6264642d3b1f03dbd3804a50d38998f5cf1ad68a53ad"
+      }
+    ],
+    "PRODUCT-024": [
+      {
+        "targetPath": "/assets/products/PRODUCT-024/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0170_bf7844ba.jpg",
+        "role": "primary_model_drape",
+        "bytes": 215750,
+        "sha256": "bf7844ba7125f61edd1af636f858bfe11bc920a70c96fd3d5202e50aeeb40886"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-024/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0175_506e3abd.jpg",
+        "role": "gallery_angle",
+        "bytes": 808152,
+        "sha256": "506e3abd02044ca9e9227fe9d1e26456cf4e188f3f24c755de595ceee4ee1c1c"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-024/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0178_130a61d2.jpg",
+        "role": "gallery_angle",
+        "bytes": 1050222,
+        "sha256": "130a61d253c381db8e044bacdfb384c649db9c1b07841a03cd5f8d817c4f12be"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-024/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0172_b6ea73dd.jpg",
+        "role": "gallery_angle",
+        "bytes": 1431631,
+        "sha256": "b6ea73dde6325a9ddd5d0aca203c80934868cd8fb32dee370682171a0dcf05dc"
+      }
+    ],
+    "PRODUCT-025": [
+      {
+        "targetPath": "/assets/products/PRODUCT-025/image-01.jpg",
+        "sourceFile": "IMG-20270101-WA0195_b61b8268.jpg",
+        "role": "primary_model_drape",
+        "bytes": 245199,
+        "sha256": "b61b8268ceaccd799d7faab9ad61cef416e22b97f62817f0475621c01a2a5067"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-025/image-02.jpg",
+        "sourceFile": "IMG-20270101-WA0191_b8ce8b5a.jpg",
+        "role": "gallery_angle",
+        "bytes": 1211824,
+        "sha256": "b8ce8b5ae9affac3df55e1f1ac0eea095c2b95b842ebc39ab3ecdb62c1ea6afe"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-025/image-03.jpg",
+        "sourceFile": "IMG-20270101-WA0188_1e2cd6d6.jpg",
+        "role": "gallery_angle",
+        "bytes": 1442326,
+        "sha256": "1e2cd6d6477bc6150c8a9c48785962f91f1511c2752846be9349287c284775d8"
+      },
+      {
+        "targetPath": "/assets/products/PRODUCT-025/image-04.jpg",
+        "sourceFile": "IMG-20270101-WA0194_d1b42759.jpg",
+        "role": "gallery_angle",
+        "bytes": 1862745,
+        "sha256": "d1b427594075c26e6747a17d2021b929c20b571900c814b9961c54efe20826cd"
+      }
+    ]
+  }
+}

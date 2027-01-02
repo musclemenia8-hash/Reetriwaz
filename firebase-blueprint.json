@@ -18,24 +18,31 @@
     },
     "Product": {
       "title": "Product",
-      "description": "Central catalogue record for a single saree or ethnic wear product with gallery images and editable pricing.",
+      "description": "Central catalogue record identified permanently by productCode (PRODUCT-001, PRODUCT-002, ...) supporting pending_information state before commercial details are supplied.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productCode": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^PRODUCT-[0-9]{3,}$" },
         "sku": { "type": "string", "minLength": 1, "maxLength": 60 },
-        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "name": { "type": "string", "maxLength": 140 },
         "slug": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
         "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "mainImage": { "type": "string", "minLength": 1, "maxLength": 1000 },
-        "galleryImages": { "type": "array", "description": "Up to 10 product photographs grouped under this product ID." },
-        "shortDescription": { "type": "string", "minLength": 1, "maxLength": 240 },
-        "description": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "galleryImages": { "type": "array", "description": "Up to 10 unmodified product photographs grouped under this productCode." },
+        "shortDescription": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 2500 },
         "designInfo": { "type": "string", "maxLength": 800 },
         "fabricInfo": { "type": "string", "maxLength": 400 },
         "careInstructions": { "type": "string", "maxLength": 400 },
-        "originalPrice": { "type": "number" },
-        "discountedPrice": { "type": "number" },
+        "highlights": { "type": "array", "description": "Optional product highlights (max 20)." },
+        "specifications": { "type": "string", "maxLength": 1200 },
+        "sizeInfo": { "type": "string", "maxLength": 200 },
+        "originalPrice": { "type": ["number", "null"] },
+        "discountedPrice": { "type": ["number", "null"] },
+        "discountPercent": { "type": ["number", "null"] },
         "inStock": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending_information", "active", "draft"] },
         "isNewArrival": { "type": "boolean" },
         "isBestSeller": { "type": "boolean" },
         "batchLabel": { "type": "string", "maxLength": 60 },
@@ -44,11 +51,29 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "id", "sku", "name", "slug", "categoryId", "mainImage", "galleryImages",
+        "id", "productCode", "sku", "name", "slug", "categoryId", "mainImage", "galleryImages",
         "shortDescription", "description", "designInfo", "fabricInfo", "careInstructions",
-        "originalPrice", "discountedPrice", "inStock", "isNewArrival", "isBestSeller",
+        "highlights", "specifications", "sizeInfo",
+        "originalPrice", "discountedPrice", "discountPercent",
+        "inStock", "isActive", "status", "isNewArrival", "isBestSeller",
         "batchLabel", "createdBy", "createdAt", "updatedAt"
       ]
+    },
+    "CatalogBackup": {
+      "title": "CatalogBackup",
+      "description": "Immutable admin-only backup snapshot written before replacing old product collections.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "productCount": { "type": "number" },
+        "categoryCount": { "type": "number" },
+        "productsJson": { "type": "string", "maxLength": 800000 },
+        "categoriesJson": { "type": "string", "maxLength": 100000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reason", "productCount", "categoryCount", "productsJson", "categoriesJson", "createdBy", "createdAt"]
     },
     "Review": {
       "title": "Review",
@@ -176,6 +201,10 @@
     "/products/{productId}": {
       "schema": { "$ref": "#/entities/Product" },
       "description": "Central single-source-of-truth product catalogue."
+    },
+    "/catalogBackups/{backupId}": {
+      "schema": { "$ref": "#/entities/CatalogBackup" },
+      "description": "Immutable admin-only backups of removed product collections."
     },
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/Review" },

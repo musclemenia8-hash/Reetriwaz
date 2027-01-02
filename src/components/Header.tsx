@@ -161,7 +161,7 @@ export function Header() {
                 autoFocus
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search sarees by name, colour, border style, or SKU..."
+                placeholder="Search sarees by Product Code (e.g. PRODUCT-001), name, or details..."
                 className="flex-1 bg-[#FAF6EF] border border-[#475B4B]/60 rounded-lg px-3.5 py-2 text-sm text-[#0F1D13] placeholder:text-[#4D5E51] focus:outline-none focus:border-[#5B1E25]"
               />
               <button

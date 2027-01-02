@@ -27,8 +27,8 @@ export function HomePage() {
   } = useStore();
 
   const [visibleCategories, setVisibleCategories] = useState(4);
-  const [visibleNewArrivals, setVisibleNewArrivals] = useState(4);
-  const [visibleBestSellers, setVisibleBestSellers] = useState(4);
+  const [visibleNewArrivals, setVisibleNewArrivals] = useState(6);
+  const [visibleBestSellers, setVisibleBestSellers] = useState(6);
   const [visibleAllProducts, setVisibleAllProducts] = useState(6);
 
   const newArrivals = useMemo(
@@ -65,9 +65,9 @@ export function HomePage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="flex items-start justify-start sm:justify-center overflow-x-auto no-scrollbar snap-x snap-mandatory gap-5 sm:gap-9 lg:gap-12 pb-0.5">
               {categories.map((cat) => {
-                const pos = cat.imageUrl.toLowerCase().endsWith('.jpg')
-                  ? 'object-center'
-                  : 'object-top';
+                const pos = cat.imageUrl.toLowerCase().includes('image-01.jpg')
+                  ? 'object-top'
+                  : 'object-center';
                 return (
                   <button
                     key={cat.id}
@@ -186,7 +186,7 @@ export function HomePage() {
                     <BoutiqueImage
                       src={cat.imageUrl}
                       alt={cat.name}
-                      objectPosition={cat.imageUrl.toLowerCase().endsWith('.jpg') ? 'object-center' : 'object-top'}
+                      objectPosition={cat.imageUrl.toLowerCase().includes('image-01.jpg') ? 'object-top' : 'object-center'}
                       className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
@@ -243,8 +243,8 @@ export function HomePage() {
         </section>
       )}
 
-      {/* PART 10: New Arrivals — 2 columns x 2 rows initially (4 cards), no prices */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+      {/* PART 10: New Arrivals — 10 curated products (6 initially, Load More reveals 4) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
         {settings.newArrivalsVideoUrl && (
           <div className="mb-6 rounded-2xl overflow-hidden bg-[#261215] max-w-4xl mx-auto shadow-lg">
             <video
@@ -261,31 +261,44 @@ export function HomePage() {
             New Arrivals
           </h2>
           <p className="mt-2 text-sm sm:text-[15.5px] font-medium text-[#15291B]">
-            Fresh additions from our latest boutique curation
+            Showing {Math.min(newArrivals.length, visibleNewArrivals)} of {newArrivals.length} freshly curated additions
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5 sm:gap-6">
-          {newArrivals.slice(0, visibleNewArrivals).map((product) => (
-            <ProductCard key={product.id} product={product} showPrice={false} />
-          ))}
-        </div>
+        {newArrivals.length > 0 ? (
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
+              {newArrivals.slice(0, visibleNewArrivals).map((product) => (
+                <ProductCard key={product.id} product={product} showPrice={true} />
+              ))}
+            </div>
 
-        {newArrivals.length > visibleNewArrivals && (
-          <div className="mt-8 text-center">
-            <button
-              type="button"
-              onClick={() => setVisibleNewArrivals((prev) => prev + 4)}
-              className="px-6 py-3 rounded-lg bg-[#8E4A4D] hover:bg-[#5B1E25] text-[#FAF4EB] text-[13px] sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer"
-            >
-              Load More New Arrivals
-            </button>
+            {newArrivals.length > visibleNewArrivals && (
+              <div className="mt-8 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleNewArrivals((prev) => prev + 4)}
+                  className="px-6 py-3 rounded-lg bg-[#8E4A4D] hover:bg-[#5B1E25] text-[#FAF4EB] text-[13px] sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer"
+                >
+                  Load More New Arrivals
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="reet-rose-card rounded-2xl px-6 py-9 text-center max-w-2xl mx-auto">
+            <p className="font-serif-luxury text-[1.45rem] sm:text-[1.8rem] font-semibold text-[#261215]">
+              New Collection Catalogue Uploading
+            </p>
+            <p className="mt-2 text-sm sm:text-[15.5px] text-[#381C20] leading-relaxed max-w-md mx-auto">
+              Browse all newly uploaded sarees in the All Products gallery below while commercial details are finalized.
+            </p>
           </div>
         )}
       </section>
 
-      {/* PART 11: Best Sellers — Never claims bestseller without explicit designation */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+      {/* PART 11: Best Sellers — Curated merchandising selection (6 initially, Load More reveals 4) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
         {settings.bestSellersVideoUrl && (
           <div className="mb-6 rounded-2xl overflow-hidden bg-[#261215] max-w-4xl mx-auto shadow-lg">
             <video
@@ -302,15 +315,15 @@ export function HomePage() {
             Best Sellers
           </h2>
           <p className="mt-2 text-sm sm:text-[15.5px] font-medium text-[#15291B]">
-            Customer favourites designated from real boutique selection
+            Showing {Math.min(bestSellers.length, visibleBestSellers)} of {bestSellers.length} from our curated signature edit
           </p>
         </div>
 
         {bestSellers.length > 0 ? (
           <>
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
               {bestSellers.slice(0, visibleBestSellers).map((product) => (
-                <ProductCard key={product.id} product={product} showPrice={false} />
+                <ProductCard key={product.id} product={product} showPrice={true} />
               ))}
             </div>
             {bestSellers.length > visibleBestSellers && (
@@ -391,19 +404,19 @@ export function HomePage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
           {displayedAllProducts.map((product, index) => (
             <Fragment key={product.id}>
-              <ProductCard product={product} showPrice={false} />
+              <ProductCard product={product} showPrice={true} />
               {index === 1 && featureVideo && (
                 <article className="reet-rose-card reet-rose-card-hover rounded-2xl overflow-hidden flex flex-col h-full">
                   <LoopingVideoTile
                     src={featureVideo.src}
                     title=""
                     aspectClass="aspect-[3/4]"
-                    onClick={() => navigate({ page: 'product', slug: featureVideo.productSlug })}
+                    onClick={() => navigate({ page: 'shop', filter: 'all' })}
                   />
                   <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3.5">
                     <div>
                       <h3
-                        onClick={() => navigate({ page: 'product', slug: featureVideo.productSlug })}
+                        onClick={() => navigate({ page: 'shop', filter: 'all' })}
                         className="font-serif-luxury text-[1.22rem] sm:text-[1.48rem] leading-snug font-semibold text-[#261215] cursor-pointer hover:text-[#5B1E25] transition-colors line-clamp-2"
                       >
                         {featureVideo.label}
@@ -414,10 +427,10 @@ export function HomePage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => navigate({ page: 'product', slug: featureVideo.productSlug })}
+                      onClick={() => navigate({ page: 'shop', filter: 'all' })}
                       className="w-full py-2.5 sm:py-3 px-3 rounded-lg bg-[#5B1E25] hover:bg-[#43141A] text-[#FAF4EB] text-[13px] sm:text-sm font-semibold tracking-wide transition-colors whitespace-nowrap cursor-pointer"
                     >
-                      View Saree
+                      View Collection
                     </button>
                   </div>
                 </article>

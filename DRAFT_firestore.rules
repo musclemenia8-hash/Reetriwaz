@@ -54,38 +54,63 @@ service cloud.firestore {
 
     function isValidProduct(data) {
       return data.keys().hasAll([
-          'id', 'sku', 'name', 'slug', 'categoryId', 'mainImage', 'galleryImages',
+          'id', 'productCode', 'sku', 'name', 'slug', 'categoryId', 'mainImage', 'galleryImages',
           'shortDescription', 'description', 'designInfo', 'fabricInfo', 'careInstructions',
-          'originalPrice', 'discountedPrice', 'inStock', 'isNewArrival', 'isBestSeller',
+          'highlights', 'specifications', 'sizeInfo',
+          'originalPrice', 'discountedPrice', 'discountPercent',
+          'inStock', 'isActive', 'status', 'isNewArrival', 'isBestSeller',
           'batchLabel', 'createdBy', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'sku', 'name', 'slug', 'categoryId', 'mainImage', 'galleryImages',
+          'id', 'productCode', 'sku', 'name', 'slug', 'categoryId', 'mainImage', 'galleryImages',
           'shortDescription', 'description', 'designInfo', 'fabricInfo', 'careInstructions',
-          'originalPrice', 'discountedPrice', 'inStock', 'isNewArrival', 'isBestSeller',
+          'highlights', 'specifications', 'sizeInfo',
+          'originalPrice', 'discountedPrice', 'discountPercent',
+          'inStock', 'isActive', 'status', 'isNewArrival', 'isBestSeller',
           'batchLabel', 'createdBy', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
+        && data.productCode is string && data.productCode.size() >= 11 && data.productCode.size() <= 40 && data.productCode.matches('^PRODUCT-[0-9]{3,}$')
         && data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 60
-        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.name is string && data.name.size() <= 140
         && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$')
         && isValidId(data.categoryId)
         && data.mainImage is string && data.mainImage.size() >= 1 && data.mainImage.size() <= 1000
         && data.galleryImages is list && data.galleryImages.size() >= 1 && data.galleryImages.size() <= 10 && data.galleryImages[0] is string
-        && data.shortDescription is string && data.shortDescription.size() >= 1 && data.shortDescription.size() <= 240
-        && data.description is string && data.description.size() >= 1 && data.description.size() <= 2500
+        && data.shortDescription is string && data.shortDescription.size() <= 240
+        && data.description is string && data.description.size() <= 2500
         && data.designInfo is string && data.designInfo.size() <= 800
         && data.fabricInfo is string && data.fabricInfo.size() <= 400
         && data.careInstructions is string && data.careInstructions.size() <= 400
-        && data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 500000
-        && data.discountedPrice is number && data.discountedPrice >= 0 && data.discountedPrice <= data.originalPrice
+        && data.highlights is list && data.highlights.size() <= 20
+        && data.specifications is string && data.specifications.size() <= 1200
+        && data.sizeInfo is string && data.sizeInfo.size() <= 200
+        && (data.originalPrice == null || (data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 500000))
+        && (data.discountedPrice == null || (data.discountedPrice is number && data.discountedPrice >= 0 && data.discountedPrice <= 500000))
+        && (data.originalPrice == null || data.discountedPrice == null || data.discountedPrice <= data.originalPrice)
+        && (data.discountPercent == null || (data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 100))
         && data.inStock is bool
+        && data.isActive is bool
+        && data.status in ['pending_information', 'active', 'draft']
         && data.isNewArrival is bool
         && data.isBestSeller is bool
         && data.batchLabel is string && data.batchLabel.size() <= 60
         && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogBackup(data) {
+      return data.keys().hasAll(['id', 'reason', 'productCount', 'categoryCount', 'productsJson', 'categoriesJson', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'reason', 'productCount', 'categoryCount', 'productsJson', 'categoriesJson', 'createdBy', 'createdAt'])
+        && isValidId(data.id)
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 240
+        && data.productCount is number && data.productCount >= 0 && data.productCount <= 5000
+        && data.categoryCount is number && data.categoryCount >= 0 && data.categoryCount <= 500
+        && data.productsJson is string && data.productsJson.size() <= 800000
+        && data.categoriesJson is string && data.categoriesJson.size() <= 100000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
     }
 
     function isValidReview(data) {
@@ -233,6 +258,7 @@ service cloud.firestore {
         && isValidId(productId)
         && isValidProduct(incoming())
         && incoming().id == existing().id
+        && incoming().productCode == existing().productCode
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
@@ -240,10 +266,25 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'sku', 'name', 'slug', 'categoryId', 'mainImage', 'galleryImages',
           'shortDescription', 'description', 'designInfo', 'fabricInfo', 'careInstructions',
-          'originalPrice', 'discountedPrice', 'inStock', 'isNewArrival', 'isBestSeller',
+          'highlights', 'specifications', 'sizeInfo',
+          'originalPrice', 'discountedPrice', 'discountPercent',
+          'inStock', 'isActive', 'status', 'isNewArrival', 'isBestSeller',
           'batchLabel', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // ---- Immutable Admin-Only Catalog Backups ----
+    match /catalogBackups/{backupId} {
+      allow get: if isAdmin() && isValidId(backupId);
+      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+      allow create: if isAdmin()
+        && isValidId(backupId)
+        && isValidCatalogBackup(incoming())
+        && incoming().id == backupId
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
     }
 
     // ---- Genuine Product Reviews (No PII stored) ----
